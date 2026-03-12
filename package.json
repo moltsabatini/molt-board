@@ -1,0 +1,13 @@
+{
+  "name": "molt-board",
+  "version": "1.0.0",
+  "description": "Minimal shared task board for Molt & Riccardo",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.0"
+  }
+}

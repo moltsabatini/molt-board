@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Molt Board</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --border: #30363d;
+      --text: #e6edf3;
+      --text-muted: #8b949e;
+      --accent: #ff4500;
+      --accent-glow: rgba(255, 69, 0, 0.15);
+      --green: #3fb950;
+      --blue: #58a6ff;
+      --yellow: #d29922;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    header {
+      padding: 24px 32px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo h1 {
+      font-size: 24px;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--accent), #ff6b35);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .logo .emoji { font-size: 28px; }
+
+    .user-select {
+      display: flex;
+      gap: 8px;
+    }
+
+    .user-btn {
+      padding: 6px 16px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 13px;
+      transition: all 0.2s;
+    }
+
+    .user-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-glow);
+      color: var(--accent);
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      padding: 24px 32px;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .column {
+      background: var(--surface);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      padding: 16px;
+      min-height: 400px;
+    }
+
+    .column-header {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .task-count {
+      background: var(--border);
+      color: var(--text-muted);
+      font-size: 12px;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-weight: 500;
+    }
+
+    .add-form {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .add-form input {
+      flex: 1;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .add-form input:focus {
+      border-color: var(--accent);
+    }
+
+    .add-form input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .add-form button {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: none;
+      background: var(--accent);
+      color: white;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    .add-form button:hover { opacity: 0.85; }
+
+    .task {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 8px;
+      cursor: grab;
+      transition: all 0.2s;
+      position: relative;
+    }
+
+    .task:hover {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent-glow);
+    }
+
+    .task.dragging {
+      opacity: 0.5;
+      transform: rotate(2deg);
+    }
+
+    .task-text {
+      font-size: 14px;
+      line-height: 1.4;
+      margin-bottom: 8px;
+    }
+
+    .task-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .task-actions {
+      display: flex;
+      gap: 4px;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .task:hover .task-actions { opacity: 1; }
+
+    .task-action {
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 11px;
+      transition: all 0.15s;
+    }
+
+    .task-action:hover {
+      color: var(--text);
+      border-color: var(--text-muted);
+    }
+
+    .task-action.delete:hover {
+      color: #f85149;
+      border-color: #f85149;
+    }
+
+    .column.drag-over {
+      background: var(--accent-glow);
+      border-color: var(--accent);
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 13px;
+      padding: 32px 0;
+    }
+
+    @media (max-width: 768px) {
+      .board {
+        grid-template-columns: 1fr;
+        padding: 16px;
+      }
+      header { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">
+      <span class="emoji">🦞</span>
+      <h1>Molt Board</h1>
+    </div>
+    <div class="user-select">
+      <button class="user-btn active" data-user="Molt" onclick="setUser('Molt')">⚡ Molt</button>
+      <button class="user-btn" data-user="Riccardo" onclick="setUser('Riccardo')">👨‍💻 Riccardo</button>
+    </div>
+  </header>
+  <div class="board" id="board"></div>
+
+  <script>
+    let currentUser = 'Molt';
+    let boardData = { columns: [] };
+
+    function setUser(name) {
+      currentUser = name;
+      document.querySelectorAll('.user-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.user === name);
+      });
+    }
+
+    async function loadBoard() {
+      const res = await fetch('/api/board');
+      boardData = await res.json();
+      renderBoard();
+    }
+
+    function renderBoard() {
+      const board = document.getElementById('board');
+      board.innerHTML = '';
+
+      for (const col of boardData.columns) {
+        const colEl = document.createElement('div');
+        colEl.className = 'column';
+        colEl.dataset.columnId = col.id;
+
+        colEl.addEventListener('dragover', e => {
+          e.preventDefault();
+          colEl.classList.add('drag-over');
+        });
+        colEl.addEventListener('dragleave', () => colEl.classList.remove('drag-over'));
+        colEl.addEventListener('drop', async e => {
+          e.preventDefault();
+          colEl.classList.remove('drag-over');
+          const taskId = e.dataTransfer.getData('text/plain');
+          await fetch(`/api/tasks/${taskId}/move`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ toColumnId: col.id })
+          });
+          loadBoard();
+        });
+
+        const columns = boardData.columns.map(c => c.id);
+        const colIdx = columns.indexOf(col.id);
+
+        colEl.innerHTML = `
+          <div class="column-header">
+            <span>${col.title}</span>
+            <span class="task-count">${col.tasks.length}</span>
+          </div>
+          ${col.id === 'todo' ? `
+            <div class="add-form">
+              <input type="text" placeholder="Add a task..." id="input-${col.id}"
+                onkeydown="if(event.key==='Enter')addTask('${col.id}')">
+              <button onclick="addTask('${col.id}')">+</button>
+            </div>
+          ` : ''}
+          <div class="tasks" id="tasks-${col.id}">
+            ${col.tasks.length === 0 ? '<div class="empty-state">No tasks yet</div>' :
+              col.tasks.map(t => {
+                const moveButtons = [];
+                if (colIdx > 0) moveButtons.push(`<button class="task-action" onclick="moveTask('${t.id}','${columns[colIdx-1]}')">←</button>`);
+                if (colIdx < columns.length - 1) moveButtons.push(`<button class="task-action" onclick="moveTask('${t.id}','${columns[colIdx+1]}')">→</button>`);
+                moveButtons.push(`<button class="task-action delete" onclick="deleteTask('${t.id}')">✕</button>`);
+
+                return `
+                  <div class="task" draggable="true"
+                    ondragstart="event.dataTransfer.setData('text/plain','${t.id}');this.classList.add('dragging')"
+                    ondragend="this.classList.remove('dragging')">
+                    <div class="task-text">${escapeHtml(t.text)}</div>
+                    <div class="task-meta">
+                      <span>${t.createdBy} · ${timeAgo(t.createdAt)}</span>
+                      <div class="task-actions">${moveButtons.join('')}</div>
+                    </div>
+                  </div>
+                `;
+              }).join('')
+            }
+          </div>
+        `;
+
+        board.appendChild(colEl);
+      }
+    }
+
+    async function addTask(columnId) {
+      const input = document.getElementById(`input-${columnId}`);
+      const text = input.value.trim();
+      if (!text) return;
+
+      await fetch('/api/tasks', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-User': currentUser },
+        body: JSON.stringify({ columnId, text })
+      });
+
+      input.value = '';
+      loadBoard();
+    }
+
+    async function moveTask(taskId, toColumnId) {
+      await fetch(`/api/tasks/${taskId}/move`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ toColumnId })
+      });
+      loadBoard();
+    }
+
+    async function deleteTask(taskId) {
+      await fetch(`/api/tasks/${taskId}`, { method: 'DELETE' });
+      loadBoard();
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function timeAgo(date) {
+      const seconds = Math.floor((Date.now() - new Date(date)) / 1000);
+      if (seconds < 60) return 'just now';
+      if (seconds < 3600) return Math.floor(seconds / 60) + 'm ago';
+      if (seconds < 86400) return Math.floor(seconds / 3600) + 'h ago';
+      return Math.floor(seconds / 86400) + 'd ago';
+    }
+
+    loadBoard();
+    setInterval(loadBoard, 10000); // auto-refresh every 10s
+  </script>
+</body>
+</html>
